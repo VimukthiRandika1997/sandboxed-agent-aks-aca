@@ -11,7 +11,7 @@ A GitHub Copilot SDK agent runs as a pod on AKS, uses a model deployed on Micros
 | Brain | A short-lived Kubernetes Job running the GitHub Copilot SDK with custom tools only (`sandbox_exec`, `sandbox_read_file`, `sandbox_write_file`). The model is reached through the Foundry `/openai/v1/` endpoint (bring your own key mode, Responses wire API) with an Entra bearer token instead of an API key. |
 | Hands | ACA sandboxes created per session. Each starts with a deny-all egress policy; a narrow install-phase policy is applied only while dependencies are fetched, then the sandbox is locked down again before the agent runs any code. The sandbox never sees the model token or the cluster identity. |
 | Controller | A Deployment on AKS that owns the warm pool of pre-booted sandboxes and the session registry. The brain claims a sandbox from it. |
-| Infrastructure | Terraform for AKS (Cilium), the sandbox group, a user-assigned managed identity with federated credentials, and optionally the Foundry account and the `gpt-5.4` deployment. |
+| Infrastructure | Terraform for AKS (Cilium), the sandbox group, a user-assigned managed identity with federated credentials, and optionally the Foundry account and the `gpt-6-luna` deployment. |
 
 On AKS, Cilium network policies restrict the brain to DNS, the controller, and an FQDN allow-list: the model endpoint, the sandbox data plane, Microsoft Entra ID (workload identity token exchange) and GitHub.
 
@@ -45,7 +45,7 @@ npm run lab -- logs          # controller logs: wait for the warm pool to fill
 npm run lab -- run
 ```
 
-Terraform creates the Foundry account (Entra auth only, API keys disabled), deploys `gpt-5.4`, and grants the brain's identity the *Cognitive Services OpenAI User* role. To use an existing account, set `create_foundry = false` and supply `openai_resource_id`, `openai_endpoint` and `openai_deployment` in `terraform.tfvars`.
+Terraform creates the Foundry account (Entra auth only, API keys disabled), deploys `gpt-6-luna`, and grants the brain's identity the *Cognitive Services OpenAI User* role. To use an existing account, set `create_foundry = false` and supply `openai_resource_id`, `openai_endpoint` and `openai_deployment` in `terraform.tfvars`.
 
 ## Lab commands
 

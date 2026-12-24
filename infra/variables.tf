@@ -84,7 +84,7 @@ variable "foundry_location" {
 
 variable "foundry_deployment_name" {
   type        = string
-  default     = "gpt-5.4"
+  default     = "gpt-6-luna"
   description = "Name of the model deployment to create; the brain addresses the model by this name."
 
   validation {
@@ -95,7 +95,7 @@ variable "foundry_deployment_name" {
 
 variable "foundry_model_name" {
   type        = string
-  default     = "gpt-5.4"
+  default     = "gpt-6-luna"
   description = "OpenAI model to deploy."
 }
 

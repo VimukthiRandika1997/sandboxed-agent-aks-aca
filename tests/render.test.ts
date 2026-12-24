@@ -19,7 +19,7 @@ const config = parseConfig({
   registryServer: "example.azurecr.io",
   clusterName: "aks",
   openaiEndpoint: "https://example-foundry.services.ai.azure.com/openai",
-  openaiDeployment: "gpt-5.4",
+  openaiDeployment: "gpt-6-luna",
   image: "example.azurecr.io/agent-lab:1",
 });
 
