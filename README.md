@@ -6,6 +6,34 @@ A GitHub Copilot SDK agent runs as a pod on AKS, uses a model deployed on Micros
 
 ## How it works
 
+### The Core Concept: "Brains and Hands"
+Running an AI agent that executes arbitrary shell commands, installs packages, or runs untrusted tests directly in a production cluster or developer environment introduces severe security risks. This system enforces a strict physical separation of concerns:
+- **The Brain:** Handles planning, reasoning, and communication with the LLM, but **never executes code**.
+- **The Hands:** An isolated sandbox that runs tools and commands, but **holds no credentials, API keys, or cluster access**.
+
+### Core Components
+- **Brain (AKS Kubernetes Job):** Runs the GitHub Copilot SDK agent loop with only custom tools (`sandbox_exec`, `sandbox_read_file`, `sandbox_write_file`). Connects to Microsoft Foundry via Microsoft Entra ID workload identity (no API keys).
+- **Hands (Azure Container Apps Sandbox):** Dedicated micro-isolated container (`Microsoft.App/sandboxGroups`) created per session where all command execution, dependency installation, and code builds happen.
+- **Controller (AKS Deployment):** Manages sandbox lifecycle, session mapping, and warm/cold pool provisioning. The Brain claims its session sandbox through the Controller.
+- **Microsoft Foundry / Azure OpenAI (`gpt-6-luna`):** Hosted LLM endpoint accessed over HTTPS using Entra bearer tokens.
+- **Security & Identity Layer:**
+  - **Microsoft Entra Workload Identity:** Eliminates API keys by mapping Kubernetes service accounts to Azure Managed Identities.
+  - **Cilium Network Policies:** Restricts the Brain pod to DNS, the Controller, Microsoft Entra ID, Microsoft Foundry, GitHub, and the sandbox data plane.
+
+### Step-by-Step Execution Flow
+1. **Trigger Task:** An operator or CI/CD runs `npm run lab -- run`, launching a Brain pod on AKS.
+2. **Claim Sandbox:** The Brain requests an isolated sandbox from the Controller for the session.
+3. **Sandbox Setup & Lockdown:**
+   - The Controller claims or boots an ACA sandbox for the session.
+   - **Install Phase:** Egress is temporarily allowed strictly to `registry.npmjs.org` to fetch project dependencies.
+   - **Lockdown Phase:** Network egress switches to a strict **deny-all** policy before any generated or untrusted code runs.
+4. **Agent Reasoning Loop:**
+   - The Brain sends prompts and context to `gpt-6-luna` on Microsoft Foundry.
+   - When the model emits tool calls (executing commands or reading/writing files), the Brain routes them to the Hands sandbox via the sandbox data plane API.
+5. **Teardown & Cleanup:**
+   - Once the task completes, the Brain exits and detaches from the sandbox.
+   - The Controller cleans up the sandbox after the session idle TTL or upon explicit session termination.
+
 | Part | What it is |
 | --- | --- |
 | Brain | A short-lived Kubernetes Job running the GitHub Copilot SDK with custom tools only (`sandbox_exec`, `sandbox_read_file`, `sandbox_write_file`). The model is reached through the Foundry `/openai/v1/` endpoint (bring your own key mode, Responses wire API) with an Entra bearer token instead of an API key. |
