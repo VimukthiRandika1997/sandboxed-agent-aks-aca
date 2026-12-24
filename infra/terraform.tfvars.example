@@ -22,8 +22,10 @@ foundry_capacity        = 100 # thousands of tokens per minute; must fit your qu
 # openai_resource_id = "/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<name>"
 # openai_endpoint    = "https://<name>.services.ai.azure.com/openai/"
 # openai_deployment  = "<deployment name>"
+aks_sku_tier       = "Free"
+enable_acns        = false
 node_count         = 2
-node_vm_size       = "Standard_D4ds_v5"
+node_vm_size       = "Standard_D2s_v5"
 tags = {
   owner = "replace-with-team"
 }

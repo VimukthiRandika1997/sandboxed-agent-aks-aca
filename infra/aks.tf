@@ -6,7 +6,7 @@ resource "azurerm_kubernetes_cluster" "brain" {
   location                          = var.location
   resource_group_name               = azurerm_resource_group.workload.name
   dns_prefix                        = "${var.prefix}-brain"
-  sku_tier                          = "Standard"
+  sku_tier                          = var.aks_sku_tier
   local_account_disabled            = true
   role_based_access_control_enabled = true
   oidc_issuer_enabled               = true
@@ -63,9 +63,12 @@ resource "azurerm_kubernetes_cluster" "brain" {
     load_balancer_sku   = "standard"
     outbound_type       = "loadBalancer"
 
-    advanced_networking {
-      observability_enabled = true
-      security_enabled      = true
+    dynamic "advanced_networking" {
+      for_each = var.enable_acns ? [true] : []
+      content {
+        observability_enabled = true
+        security_enabled      = true
+      }
     }
   }
 

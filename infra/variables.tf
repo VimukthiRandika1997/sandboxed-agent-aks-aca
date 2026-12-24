@@ -166,6 +166,23 @@ variable "node_vm_size" {
   default     = "Standard_D2s_v5"
 }
 
+variable "aks_sku_tier" {
+  type        = string
+  description = "AKS cluster pricing tier: 'Free' (no cluster management fee, ideal for dev/test) or 'Standard' (includes financially backed uptime SLA)."
+  default     = "Free"
+
+  validation {
+    condition     = contains(["Free", "Standard", "Premium"], var.aks_sku_tier)
+    error_message = "aks_sku_tier must be Free, Standard, or Premium."
+  }
+}
+
+variable "enable_acns" {
+  type        = bool
+  description = "Enable Advanced Container Networking Services (ACNS). When false (default), avoids the per-node-hour ACNS fee."
+  default     = false
+}
+
 variable "tags" {
   type        = map(string)
   description = "Additional non-secret resource tags."

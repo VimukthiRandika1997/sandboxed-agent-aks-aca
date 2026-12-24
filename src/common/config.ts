@@ -15,7 +15,7 @@ export const configSchema = z.object({
   sandboxGroup: z.string().min(1),
   sandboxRegion: z.string().regex(/^[a-z][a-z0-9]+$/),
   sandboxDisk: z.string().min(1).default("agent-hands"),
-  warmPoolSize: z.number().int().min(0).max(5).default(2),
+  warmPoolSize: z.number().int().min(0).max(5).default(0),
   warmMaxAgeSeconds: z.number().int().min(60).max(3600).default(1800),
   /** How long a detached session keeps its sandbox before the controller deletes it. */
   sessionIdleSeconds: z.number().int().min(30).max(14400).default(900),
