@@ -125,6 +125,10 @@ npm run lab -- down
 terraform -chdir=infra destroy
 ```
 
+## Production Considerations
+
+For enterprise use cases, real-world production benefits, and operational considerations (latency, supply-chain security, guardrails, and compliance), see [PRODUCTION.md](file:///c:/Users/Asus/Documents/Projects/project_modifications/sandboxed-agent-aks-aca/PRODUCTION.md).
+
 ## Notes
 
 - The sandbox SDK (`@azure/containerapps-sandbox`) is a preview package and may change.
